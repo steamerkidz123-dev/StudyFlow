@@ -1,10 +1,7 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>StudyFlow prototype</title>
-<meta name="claude:search" content="Interactive mobile app prototype for StudyFlow, a student productivity app. Tap through a six-screen flow: welcome, task dashboard, add a task, validation error and recovery, completion feedback, and a weekly progress and reflection screen. Phone-style UI with a teal and amber palette. Also called a clickable mockup or Figma-style prototype.">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="description" content="StudyFlow: plan your tasks, finish them calmly, and see your progress.">
+<title>StudyFlow</title>
+<meta name="claude:search" content="StudyFlow is a mobile student productivity app: add tasks, finish them, and see your weekly progress, badges and private reflections.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -349,9 +346,17 @@ h1, h2, h3 { font-family: var(--font-head); letter-spacing: -0.015em; }
 .bcol.sample .v { color: var(--text-3); font-weight: 600; }
 .sample-note { font-size: 12px; color: var(--text-2); margin: 12px 0 0; }
 
+/* Clean app view (default): only the phone, no review panel */
+.clean body { padding-block: 24px; }
+.clean .layout { max-width: none; min-height: calc(100dvh - 48px); align-items: center; }
+@media (max-width: 560px) {
+  .clean body { padding: 0; }
+  .clean .layout { gap: 0; min-height: 100dvh; }
+  .clean .stage-wrap { padding: 0; }
+  .clean .phone { height: 100dvh; min-height: 0; border-radius: 0; box-shadow: none; }
+}
+
 </style>
-</head>
-<body>
 <div class="layout">
   <aside class="panel" aria-label="Prototype controls">
     <div>
@@ -824,9 +829,13 @@ h1, h2, h3 { font-family: var(--font-head); letter-spacing: -0.015em; }
     return out;
   }
   var ignore = false;
-  function writeHash() { try { var h = '#s' + S.screen + '-v' + S.rev + (S.annot ? '-annot' : ''); if (location.hash !== h) { ignore = true; location.hash = h; } } catch (e) { } }
+  /* Clean app view is the default. Add the token "dev" to the URL hash (for example #s2-v2-dev) to get the review panel, version switch and annotations used for the lab documentation. */
+  var DEV = /(^|[#-])dev($|-)/.test(location.hash || '');
+  if (!DEV) { document.documentElement.classList.add('clean'); var pn = document.querySelector('.panel'); if (pn) pn.remove(); }
+  function writeHash() { if (!DEV) return; try { var h = '#s' + S.screen + '-v' + S.rev + (S.annot ? '-annot' : '') + '-dev'; if (location.hash !== h) { ignore = true; location.hash = h; } } catch (e) { } }
   function applyHash() {
     if (ignore) { ignore = false; return; }
+    if (!DEV) { S.rev = 2; S.annot = false; S.tall = false; render(); return; }
     var h = parseHash();
     if (h.v) S.rev = h.v; S.annot = !!h.annot; S.tall = !!h.tall;
     if (h.s) jump(h.s); else render();
@@ -855,5 +864,5 @@ h1, h2, h3 { font-family: var(--font-head); letter-spacing: -0.015em; }
 })();
 
 </script>
-</body>
-</html>
+
+</body></html>
